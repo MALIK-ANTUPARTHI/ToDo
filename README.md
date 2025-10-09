@@ -70,6 +70,7 @@ Husky to run lint, format checks and also to build the code before commits.
 
     }
 }
+```
 
 ###End Points
 
