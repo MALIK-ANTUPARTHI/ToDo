@@ -72,7 +72,7 @@ Husky to run lint, format checks and also to build the code before commits.
 }
 ```
 
-###End Points
+### End Points
 
 1. POST /signup
     BODY : {userName, password}
