@@ -62,6 +62,7 @@ Husky to run lint, format checks and also to build the code before commits.
 ## API End points
 
 **Response Format:**
+```json
 {
     "status" : "success/failure",
     "message" : "......",
@@ -89,5 +90,5 @@ Husky to run lint, format checks and also to build the code before commits.
 
 7. PATCH /task/:id  - updating specific fields of a specific task
     BODY : {fields to update}
-    
+
 8. DELETE /task/:id   - deleting specific task
