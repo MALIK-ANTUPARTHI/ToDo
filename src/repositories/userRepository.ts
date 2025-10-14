@@ -1,0 +1,51 @@
+import { UserEntity } from "@entities/User";
+import { AppDataSource } from "db";
+import type { DeleteResult, Repository } from "typeorm";
+
+const userRepository: Repository<UserEntity> = AppDataSource.getRepository(UserEntity);
+
+export const addUser = async (userName: string): Promise<UserEntity> => {
+    try {
+        const user: UserEntity = userRepository.create({ userName });
+        return await userRepository.save(user);
+    } catch (error) {
+        console.log("Error in createUser db operation");
+        throw error;
+    }
+};
+
+export const getUser = async (id: number): Promise<UserEntity | null> => {
+    try {
+        return await userRepository.findOne({ where: { id } });
+    } catch (error) {
+        console.log("Error in getUser db operation");
+        throw error;
+    }
+};
+
+export const deleteUser = async (id: number): Promise<DeleteResult> => {
+    try {
+        return await userRepository.delete({ id });
+    } catch (error) {
+        console.log("Error in deleteUser db operation");
+        throw error;
+    }
+};
+
+// export const getAllUsers = async () => {
+//     try {
+//         return await userRepository.find();
+//     } catch (error) {
+//         console.log("Error in getAllUsers db operation");
+//         throw error;
+//     }
+// };
+
+export const findUserById = async (userId: number): Promise<boolean> => {
+    try {
+        return await userRepository.exists({ where: { id: userId } });
+    } catch (error) {
+        console.log("Error in findUser db operation");
+        throw error;
+    }
+};

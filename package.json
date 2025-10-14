@@ -11,7 +11,11 @@
     "build": "tsc && tsc-alias -p tsconfig.json --resolve-full-paths",
     "lint": "eslint 'src/**/*.ts'",
     "lint:fix": "eslint 'src/**/*.ts' --fix && prettier --write 'src/**/*.{ts,json,css,md}'",
-    "prepare": "husky"
+    "prepare": "husky",
+    "typeorm": "tsx -r tsconfig-paths/register ./node_modules/typeorm/cli.js",
+    "migration:generate": "npm run typeorm -- migration:generate",
+    "migration:run": "npm run typeorm -- migration:run",
+    "migration:revert": "npm run typeorm -- migration:revert"
   },
   "lint-staged": {
     "**/*.ts": [
@@ -32,11 +36,16 @@
     "@fastify/jwt": "^10.0.0",
     "@fastify/swagger": "^9.5.2",
     "@fastify/swagger-ui": "^5.2.3",
+    "bcryptjs": "^3.0.2",
     "dotenv": "^17.2.3",
-    "fastify": "^5.6.1"
+    "fastify": "^5.6.1",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.27"
   },
   "devDependencies": {
     "@eslint/js": "^9.37.0",
+    "@types/bcryptjs": "^2.4.6",
     "@types/node": "^24.7.0",
     "@typescript-eslint/eslint-plugin": "^8.46.0",
     "@typescript-eslint/parser": "^8.46.0",
