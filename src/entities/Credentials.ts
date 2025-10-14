@@ -1,8 +1,8 @@
 import { Column, Entity, JoinColumn, OneToOne, PrimaryGeneratedColumn } from "typeorm";
-import { User } from "./User";
+import { UserEntity } from "./User";
 
 @Entity()
-export class Credentials {
+export class CredentialsEntity {
     @PrimaryGeneratedColumn()
     id!: number;
 
@@ -12,7 +12,7 @@ export class Credentials {
     @Column({ type: "varchar", nullable: false })
     password!: string;
 
-    @OneToOne(() => User, { onDelete: "CASCADE" })
+    @OneToOne(() => UserEntity, { onDelete: "CASCADE" })
     @JoinColumn()
-    user!: User;
+    user!: UserEntity;
 }

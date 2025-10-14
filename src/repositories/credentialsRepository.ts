@@ -1,35 +1,45 @@
-import { Credentials } from "@entities/Credentials";
-import type { User } from "@entities/User";
+import { CredentialsEntity } from "@entities/Credentials";
+import type { UserEntity } from "@entities/User";
 import { AppDataSource } from "db";
+import type { Repository } from "typeorm";
 
-const credentialsRepository = AppDataSource.getRepository(Credentials);
+const credentialsRepository: Repository<CredentialsEntity> =
+    AppDataSource.getRepository(CredentialsEntity);
 
-export const signup = async (phoneNumber: string, password: string, user: User) => {
+export const signup = async (
+    phoneNumber: string,
+    password: string,
+    user: UserEntity,
+): Promise<CredentialsEntity> => {
     try {
-        const credentials = credentialsRepository.create({ phoneNumber, password, user });
+        const credentials: CredentialsEntity = credentialsRepository.create({
+            phoneNumber,
+            password,
+            user,
+        });
         return await credentialsRepository.save(credentials);
-    } catch (error) {
+    } catch (error: unknown) {
         console.log("Error in signup db operation");
         throw error;
     }
 };
 
-// export const findUserByPhone = async (phoneNumber: string) => {
-//     try {
-//         return await credentialsRepository.exists({ where: { phoneNumber } });
-//     } catch (error) {
-//         console.log("Error in findUserByPhone db operation");
-//         throw error;
-//     }
-// };
+export const findUserByPhone = async (phoneNumber: string): Promise<boolean> => {
+    try {
+        return await credentialsRepository.exists({ where: { phoneNumber } });
+    } catch (error: unknown) {
+        console.log("Error in findUserByPhone db operation");
+        throw error;
+    }
+};
 
-export const getUserByPhone = async (phoneNumber: string) => {
+export const getUserByPhone = async (phoneNumber: string): Promise<CredentialsEntity | null> => {
     try {
         return await credentialsRepository.findOne({
             where: { phoneNumber },
             relations: ["user"],
         });
-    } catch (error) {
+    } catch (error: unknown) {
         console.log("Error in getUserByPhone db operation");
         throw error;
     }

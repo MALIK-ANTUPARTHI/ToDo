@@ -28,7 +28,12 @@ export default defineConfig([
 
       //Use === and always wrap blocks in curly braces
       "eqeqeq": ["error", "always"],
-      "curly": ["error", "all"]
+      "curly": ["error", "all"],
+
+      "padding-line-between-statements": [
+        "error",
+          { "blankLine": "always", "prev": "block-like", "next": "*" },
+      ]
     },
     languageOptions: {
       ecmaVersion: 2021,

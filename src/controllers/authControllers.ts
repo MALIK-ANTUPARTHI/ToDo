@@ -1,71 +1,54 @@
+import { InvalidPasswordError, NotFoundError, PhoneNumberExist } from "@errors/customErrors";
 import { loginService, signupService } from "@services/authServices";
 import type { Signup } from "@utilities/interfaces";
-import { ResponseStatus } from "@utilities/objects";
+import { Codes, Messages } from "@utilities/objects";
+import { clientErrorReply, serverErrorReply, successReply } from "@utilities/replies";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 export const signupController = async (
     request: FastifyRequest<{ Body: Signup }>,
     reply: FastifyReply,
-) => {
-    const { userName, phoneNumber, password } = request.body;
+): Promise<void> => {
+    const { userName, phoneNumber, password, confirmPassword }: Signup = request.body;
     try {
-        const token = await signupService(userName!, phoneNumber, password, request.server);
-        if (!token) {
-            return reply.status(400).send({
-                status: ResponseStatus.FAILED,
-                message: "User with same PHONE NUMBER exists",
-                data: {},
-            });
+        if (password !== confirmPassword) {
+            throw new InvalidPasswordError("Passwords doesn't match");
         }
-        return reply.status(200).send({
-            status: ResponseStatus.SUCCESS,
-            message: "Successfully added a User",
-            data: { token: token },
-        });
-    } catch (error) {
-        console.log("Error in signupController: ", error);
-        return reply.status(500).send({
-            status: ResponseStatus.FAILED,
-            message: "Internal Server Error",
-            data: {},
-        });
+
+        const token: string = await signupService(userName!, phoneNumber, password, request.server);
+        return successReply(reply, Messages.signupSuccess, { token: token });
+    } catch (error: unknown) {
+        if (error instanceof PhoneNumberExist) {
+            return clientErrorReply(reply, Codes.BAD_REQUEST, error.message);
+        }
+
+        if (error instanceof InvalidPasswordError) {
+            return clientErrorReply(reply, Codes.BAD_REQUEST, error.message);
+        }
+
+        console.log("Unknown Error in signupController: ", error);
+        return serverErrorReply(reply);
     }
 };
 
 export const loginController = async (
     request: FastifyRequest<{ Body: Signup }>,
     reply: FastifyReply,
-) => {
-    const { phoneNumber, password } = request.body;
+): Promise<void> => {
+    const { phoneNumber, password }: Signup = request.body;
     try {
-        const token = await loginService(phoneNumber, password, request.server);
-        if (token === -1) {
-            return reply.status(404).send({
-                status: ResponseStatus.FAILED,
-                message: "Phone Number not exists",
-                data: {},
-            });
+        const token: string = await loginService(phoneNumber, password, request.server);
+        return successReply(reply, Messages.loginSuccess, { token: token });
+    } catch (error: unknown) {
+        if (error instanceof NotFoundError) {
+            return clientErrorReply(reply, Codes.NOT_FOUND, error.message);
         }
 
-        if (token === -2) {
-            return reply.status(400).send({
-                status: ResponseStatus.FAILED,
-                message: "Incorrect Password",
-                data: {},
-            });
+        if (error instanceof InvalidPasswordError) {
+            return clientErrorReply(reply, Codes.BAD_REQUEST, error.message);
         }
 
-        return reply.status(200).send({
-            status: ResponseStatus.SUCCESS,
-            message: "Successfully added a User",
-            data: { token: token },
-        });
-    } catch (error) {
-        console.log("Error in loginController: ", error);
-        return reply.status(500).send({
-            status: ResponseStatus.FAILED,
-            message: "Internal Server Error",
-            data: {},
-        });
+        console.log("Unknown Error in loginController: ", error);
+        return serverErrorReply(reply);
     }
 };

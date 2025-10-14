@@ -5,112 +5,77 @@ import {
     getAllTasksService,
     getTaskService,
 } from "@services/taskServices";
-import { ResponseStatus } from "@utilities/objects";
+import { Codes, Messages } from "@utilities/objects";
 import type { FastifyReply, FastifyRequest } from "fastify";
+import { clientErrorReply, serverErrorReply, successReply } from "@utilities/replies";
+import { NotFoundError } from "@errors/customErrors";
+import type { TaskEntity } from "@entities/Task";
 
 export const addTaskController = async (
     request: FastifyRequest<{ Body: Task }>,
     reply: FastifyReply,
-) => {
-    const { name, description } = request.body;
-    const { id } = request.user as jwtPayLoad;
+): Promise<void> => {
+    const { name, description }: Task = request.body;
+    const { id }: jwtPayLoad = request.user as jwtPayLoad;
     try {
         await addTaskService(name, description, id);
-        return reply.status(200).send({
-            status: ResponseStatus.SUCCESS,
-            message: "Successfully added a Task",
-            data: {},
-        });
-    } catch (error) {
-        console.log("Error in addTaskController: ", error);
-        return reply.status(500).send({
-            status: ResponseStatus.FAILED,
-            message: "Internal Server Error",
-            data: {},
-        });
+        return successReply(reply, Messages.taskAddSuccess, {});
+    } catch (error: unknown) {
+        console.log("Unknown Error in addTaskController: ", error);
+        return serverErrorReply(reply);
     }
 };
 
 export const getTaskController = async (
     request: FastifyRequest<{ Params: { taskId: number } }>,
     reply: FastifyReply,
-) => {
-    const { taskId } = request.params;
+): Promise<void> => {
+    const { taskId }: { taskId: number } = request.params;
     try {
-        const task = await getTaskService(taskId);
-        if (!task) {
-            return reply.status(404).send({
-                status: ResponseStatus.FAILED,
-                message: "Task Not Found",
-                data: {},
-            });
+        const task: TaskEntity = await getTaskService(taskId);
+        return successReply(reply, Messages.taskGetSuccess, { task });
+    } catch (error: unknown) {
+        if (error instanceof NotFoundError) {
+            return clientErrorReply(reply, Codes.NOT_FOUND, error.message);
         }
-        return reply.status(200).send({
-            status: ResponseStatus.SUCCESS,
-            message: "Successfully retrieved a Task",
-            data: { task },
-        });
-    } catch (error) {
-        console.log("Error in getTaskController: ", error);
-        return reply.status(500).send({
-            status: ResponseStatus.FAILED,
-            message: "Internal Server Error",
-            data: {},
-        });
+
+        console.log("Unknown Error in getTaskController: ", error);
+        return serverErrorReply(reply);
     }
 };
 
 export const deleteTaskController = async (
     request: FastifyRequest<{ Params: { taskId: number } }>,
     reply: FastifyReply,
-) => {
-    const { taskId } = request.params;
+): Promise<void> => {
+    const { taskId }: { taskId: number } = request.params;
     try {
-        const task = await deleteTaskService(taskId);
-        if (task.affected === 0) {
-            return reply.status(404).send({
-                status: ResponseStatus.FAILED,
-                message: "Task Not Found",
-                data: {},
-            });
+        await deleteTaskService(taskId);
+        return successReply(reply, Messages.taskDeleteSuccess, {});
+    } catch (error: unknown) {
+        if (error instanceof NotFoundError) {
+            return clientErrorReply(reply, Codes.NOT_FOUND, error.message);
         }
-        return reply.status(200).send({
-            status: ResponseStatus.SUCCESS,
-            message: "Successfully deleted a Task",
-            data: {},
-        });
-    } catch (error) {
-        console.log("Error in deleteTaskController: ", error);
-        return reply.status(500).send({
-            status: ResponseStatus.FAILED,
-            message: "Internal Server Error",
-            data: {},
-        });
+
+        console.log("UnknownError in deleteTaskController: ", error);
+        return serverErrorReply(reply);
     }
 };
 
-export const getAllTasksController = async (request: FastifyRequest, reply: FastifyReply) => {
-    const { id } = request.user as jwtPayLoad;
+export const getAllTasksController = async (
+    request: FastifyRequest,
+    reply: FastifyReply,
+): Promise<void> => {
+    const { id }: jwtPayLoad = request.user as jwtPayLoad;
     try {
-        const tasks = await getAllTasksService(id);
-        if (tasks === false) {
-            return reply.status(404).send({
-                status: ResponseStatus.FAILED,
-                message: "User Not Exist",
-                data: {},
-            });
+        const tasks: TaskEntity[] = await getAllTasksService(id);
+        return successReply(reply, Messages.allTasksGetSuccess, tasks);
+    } catch (error: unknown) {
+        if (error instanceof NotFoundError) {
+            return clientErrorReply(reply, Codes.NOT_FOUND, error.message);
         }
-        return reply.status(200).send({
-            status: ResponseStatus.SUCCESS,
-            message: "Successfully retrieved all Tasks",
-            data: { tasks },
-        });
-    } catch (error) {
-        console.log("Error in getAllTasksController: ", error);
-        return reply.status(500).send({
-            status: ResponseStatus.FAILED,
-            message: "Internal Server Error",
-            data: {},
-        });
+
+        console.log("Unknown Error in getAllTasksController: ", error);
+        return serverErrorReply(reply);
     }
 };

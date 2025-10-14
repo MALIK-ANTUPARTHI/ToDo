@@ -12,7 +12,7 @@ import { authRoutes } from "@routes/authRoutes";
 
 dotenv.config();
 
-const port = Number(process.env.PORT);
+const port: number = Number(process.env.PORT);
 
 const fastify = Fastify();
 
@@ -31,7 +31,7 @@ fastify.register(userRoutes);
 
 fastify.register(authRoutes);
 
-const start = async () => {
+const start = async (): Promise<void> => {
     try {
         await AppDataSource.initialize();
         console.log("Database connected!");
@@ -44,6 +44,7 @@ const start = async () => {
         } else {
             console.log("Caught unknown error:", err);
         }
+
         process.exit(1);
     }
 };

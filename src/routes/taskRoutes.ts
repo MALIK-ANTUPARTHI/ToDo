@@ -7,7 +7,7 @@ import {
 import { authenticate } from "@middlewares/jwtVerification";
 import type { FastifyInstance } from "fastify";
 
-export const taskRoutes = (fastify: FastifyInstance) => {
+export const taskRoutes = (fastify: FastifyInstance): void => {
     fastify.addHook("preHandler", authenticate);
 
     fastify.post("/task", addTaskController);

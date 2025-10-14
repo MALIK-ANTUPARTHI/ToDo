@@ -1,50 +1,63 @@
+import type { TaskEntity } from "@entities/Task";
+import { NotFoundError } from "@errors/customErrors";
 import {
     addTask,
     deleteTaskById,
     getAllTasksByUserId,
     getTaskById,
 } from "repositories/taskRepository";
-import { findUserById, getUser } from "repositories/userRepository";
+import { findUserById } from "repositories/userRepository";
+import type { DeleteResult } from "typeorm";
 
-export const addTaskService = async (name: string, description: string, userId: number) => {
+export const addTaskService = async (
+    name: string,
+    description: string,
+    userId: number,
+): Promise<void> => {
     try {
-        const user = await getUser(userId);
-        await addTask(name, description, user!);
-    } catch (error) {
+        await addTask(name, description, userId);
+    } catch (error: unknown) {
         console.log("Error in addTaskService");
         throw error;
     }
 };
 
-export const getTaskService = async (taskId: number) => {
+export const getTaskService = async (taskId: number): Promise<TaskEntity> => {
     try {
-        const task = await getTaskById(taskId);
+        const task: TaskEntity | null = await getTaskById(taskId);
+        if (task === null) {
+            throw new NotFoundError("Task Not Found");
+        }
+
         return task;
-    } catch (error) {
+    } catch (error: unknown) {
         console.log("Error in getTaskService");
         throw error;
     }
 };
 
-export const deleteTaskService = async (taskId: number) => {
+export const deleteTaskService = async (taskId: number): Promise<void> => {
     try {
-        const task = await deleteTaskById(taskId);
-        return task;
-    } catch (error) {
+        const task: DeleteResult = await deleteTaskById(taskId);
+        if (task.affected === 0) {
+            throw new NotFoundError("Task Not Found");
+        }
+    } catch (error: unknown) {
         console.log("Error in deleteTaskService");
         throw error;
     }
 };
 
-export const getAllTasksService = async (userId: number) => {
+export const getAllTasksService = async (userId: number): Promise<TaskEntity[]> => {
     try {
-        const userExist = await findUserById(userId);
+        const userExist: boolean = await findUserById(userId);
         if (!userExist) {
-            return false;
+            throw new NotFoundError("User Not Exists");
         }
-        const tasks = await getAllTasksByUserId(userId);
+
+        const tasks: TaskEntity[] = await getAllTasksByUserId(userId);
         return tasks;
-    } catch (error) {
+    } catch (error: unknown) {
         console.log("Error in getAllTasksService");
         throw error;
     }

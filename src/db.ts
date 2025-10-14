@@ -1,13 +1,13 @@
 import "reflect-metadata";
 import { DataSource } from "typeorm";
 import dotenv from "dotenv";
-import { User } from "@entities/User";
-import { Task } from "@entities/Task";
-import { Credentials } from "@entities/Credentials";
+import { UserEntity } from "@entities/User";
+import { TaskEntity } from "@entities/Task";
+import { CredentialsEntity } from "@entities/Credentials";
 
 dotenv.config();
 
-export const AppDataSource = new DataSource({
+export const AppDataSource: DataSource = new DataSource({
     type: "postgres",
     host: process.env.DB_HOST!,
     port: Number(process.env.DB_PORT!),
@@ -17,5 +17,5 @@ export const AppDataSource = new DataSource({
     synchronize: false,
     logging: false,
     migrations: ["src/migration/*.{ts,js}"],
-    entities: [User, Task, Credentials],
+    entities: [UserEntity, TaskEntity, CredentialsEntity],
 });

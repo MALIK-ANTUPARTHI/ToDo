@@ -1,12 +1,12 @@
-import { Task } from "@entities/Task";
+import { TaskEntity } from "@entities/Task";
 import { AppDataSource } from "db";
-import type { User } from "@entities/User";
+import type { DeleteResult, Repository } from "typeorm";
 
-const taskRepository = AppDataSource.getRepository(Task);
+const taskRepository: Repository<TaskEntity> = AppDataSource.getRepository(TaskEntity);
 
-export const addTask = async (name: string, description: string, user: User) => {
+export const addTask = async (name: string, description: string, userId: number): Promise<void> => {
     try {
-        const task = taskRepository.create({ name, description, user });
+        const task: TaskEntity = taskRepository.create({ name, description, user: { id: userId } });
         await taskRepository.save(task);
     } catch (error) {
         console.log("Error in addTask db operation");
@@ -14,9 +14,9 @@ export const addTask = async (name: string, description: string, user: User) => 
     }
 };
 
-export const getTaskById = async (taskId: number) => {
+export const getTaskById = async (taskId: number): Promise<TaskEntity | null> => {
     try {
-        const task = await taskRepository.findOne({ where: { id: taskId }, relations: ["user"] });
+        const task: TaskEntity | null = await taskRepository.findOne({ where: { id: taskId } });
         return task;
     } catch (error) {
         console.log("Error in getTaskById db operation");
@@ -24,11 +24,10 @@ export const getTaskById = async (taskId: number) => {
     }
 };
 
-export const getAllTasksByUserId = async (userId: number) => {
+export const getAllTasksByUserId = async (userId: number): Promise<TaskEntity[]> => {
     try {
-        const tasks = await taskRepository.find({
+        const tasks: TaskEntity[] = await taskRepository.find({
             where: { user: { id: userId } },
-            relations: ["user"],
         });
         return tasks;
     } catch (error) {
@@ -37,7 +36,7 @@ export const getAllTasksByUserId = async (userId: number) => {
     }
 };
 
-export const deleteTaskById = async (taskId: number) => {
+export const deleteTaskById = async (taskId: number): Promise<DeleteResult> => {
     try {
         return await taskRepository.delete({ id: taskId });
     } catch (error) {

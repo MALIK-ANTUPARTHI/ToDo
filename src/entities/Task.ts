@@ -1,8 +1,8 @@
 import { Entity, Column, ManyToOne, PrimaryGeneratedColumn } from "typeorm";
-import { User } from "./User";
+import { UserEntity } from "./User";
 
 @Entity()
-export class Task {
+export class TaskEntity {
     @PrimaryGeneratedColumn()
     id!: number;
 
@@ -12,6 +12,6 @@ export class Task {
     @Column({ type: "varchar" })
     description!: string;
 
-    @ManyToOne(() => User, (user) => user.tasks)
-    user!: User;
+    @ManyToOne(() => UserEntity, { onDelete: "CASCADE" })
+    user!: UserEntity;
 }

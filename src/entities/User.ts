@@ -1,14 +1,10 @@
-import { Entity, Column, OneToMany, PrimaryGeneratedColumn } from "typeorm";
-import { Task } from "./Task";
+import { Entity, Column, PrimaryGeneratedColumn } from "typeorm";
 
 @Entity()
-export class User {
+export class UserEntity {
     @PrimaryGeneratedColumn()
     id!: number;
 
     @Column({ type: "varchar" })
     userName!: string;
-
-    @OneToMany(() => Task, (task) => task.user)
-    tasks!: Task[];
 }

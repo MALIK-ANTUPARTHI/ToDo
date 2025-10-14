@@ -1,37 +1,42 @@
-import { getUserByPhone, signup } from "@repositories/credentialsRepository";
+import { findUserByPhone, getUserByPhone, signup } from "@repositories/credentialsRepository";
 import { addUser } from "@repositories/userRepository";
 import type { FastifyInstance } from "fastify";
 import bcrypt from "bcryptjs";
+import { InvalidPasswordError, NotFoundError, PhoneNumberExist } from "@errors/customErrors";
+import type { CredentialsEntity } from "@entities/Credentials";
+import type { UserEntity } from "@entities/User";
+import { JWT_Constants } from "@utilities/objects";
 
 export const signupService = async (
     userName: string,
     phoneNumber: string,
     password: string,
     server: FastifyInstance,
-) => {
+): Promise<string> => {
     try {
-        const isExist = await getUserByPhone(phoneNumber);
+        const isExist: boolean = await findUserByPhone(phoneNumber);
         if (isExist) {
-            return false;
+            throw new PhoneNumberExist("Phone Number already exists");
         }
-        const user = await addUser(userName);
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const user: UserEntity = await addUser(userName);
 
-        const credentials = await signup(phoneNumber, hashedPassword, user);
+        const hashedPassword: string = await bcrypt.hash(password, 10);
 
-        const token = server.jwt.sign(
+        const credentials: CredentialsEntity = await signup(phoneNumber, hashedPassword, user);
+
+        const token: string = server.jwt.sign(
             {
                 id: credentials.user.id,
                 userName: credentials.user.userName,
                 phoneNumber: credentials.phoneNumber,
             },
             {
-                expiresIn: "1h",
+                expiresIn: JWT_Constants.EXPIRES_IN,
             },
         );
         return token;
-    } catch (error) {
+    } catch (error: unknown) {
         console.log("Error in signupService");
         throw error;
     }
@@ -41,30 +46,31 @@ export const loginService = async (
     phoneNumber: string,
     password: string,
     server: FastifyInstance,
-) => {
+): Promise<string> => {
     try {
-        const credentials = await getUserByPhone(phoneNumber);
-        if (!credentials) {
-            return -1;
-        }
-        //console.log(credentials)
-        const isValid = await bcrypt.compare(password, credentials.password);
-        if (!isValid) {
-            return -2;
+        const credentials: CredentialsEntity | null = await getUserByPhone(phoneNumber);
+        if (credentials === null) {
+            throw new NotFoundError("Phone Number Not Found");
         }
 
-        const token = server.jwt.sign(
+        //console.log(credentials)
+        const isValid: boolean = await bcrypt.compare(password, credentials.password);
+        if (!isValid) {
+            throw new InvalidPasswordError("Paswword not match");
+        }
+
+        const token: string = server.jwt.sign(
             {
                 id: credentials.user.id,
                 userName: credentials.user.userName,
                 phoneNumber: credentials.phoneNumber,
             },
             {
-                expiresIn: "1h",
+                expiresIn: JWT_Constants.EXPIRES_IN,
             },
         );
         return token;
-    } catch (error) {
+    } catch (error: unknown) {
         console.log("Error in signupService");
         throw error;
     }
