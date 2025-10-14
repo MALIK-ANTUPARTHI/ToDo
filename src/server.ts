@@ -1,7 +1,7 @@
 import "reflect-metadata";
 import Fastify from "fastify";
-import swagger from "@fastify/swagger";
-import swaggerUI from "@fastify/swagger-ui";
+// import swagger from "@fastify/swagger";
+// import swaggerUI from "@fastify/swagger-ui";
 import fastifyCors from "@fastify/cors";
 import dotenv from "dotenv";
 import jwt from "@fastify/jwt";
@@ -14,14 +14,7 @@ dotenv.config();
 
 const port = Number(process.env.PORT);
 
-const fastify = Fastify({
-    logger: false,
-    ajv: {
-        customOptions: {
-            removeAdditional: false,
-        },
-    },
-});
+const fastify = Fastify();
 
 fastify.register(jwt, {
     secret: process.env.JWT_SECRET as string,
@@ -30,20 +23,6 @@ fastify.register(jwt, {
 fastify.register(fastifyCors, {
     origin: "*",
     methods: ["GET", "POST", "PATCH", "DELETE"],
-});
-
-fastify.register(swagger, {
-    openapi: {
-        info: {
-            title: "To-Do APIs",
-            description: "API documentation for To-Do application with Swagger",
-            version: "1.0.0",
-        },
-    },
-});
-
-fastify.register(swaggerUI, {
-    routePrefix: "/docs",
 });
 
 fastify.register(taskRoutes);

@@ -14,14 +14,14 @@ export const signup = async (phoneNumber: string, password: string, user: User) 
     }
 };
 
-export const findUserByPhone = async (phoneNumber: string) => {
-    try {
-        return await credentialsRepository.exists({ where: { phoneNumber } });
-    } catch (error) {
-        console.log("Error in findUserByPhone db operation");
-        throw error;
-    }
-};
+// export const findUserByPhone = async (phoneNumber: string) => {
+//     try {
+//         return await credentialsRepository.exists({ where: { phoneNumber } });
+//     } catch (error) {
+//         console.log("Error in findUserByPhone db operation");
+//         throw error;
+//     }
+// };
 
 export const getUserByPhone = async (phoneNumber: string) => {
     try {

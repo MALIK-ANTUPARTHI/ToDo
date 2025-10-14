@@ -9,26 +9,14 @@ export const signupController = async (
 ) => {
     const { userName, phoneNumber, password } = request.body;
     try {
-        const credentials = await signupService(userName!, phoneNumber, password);
-        if (!credentials) {
+        const token = await signupService(userName!, phoneNumber, password, request.server);
+        if (!token) {
             return reply.status(400).send({
                 status: ResponseStatus.FAILED,
                 message: "User with same PHONE NUMBER exists",
                 data: {},
             });
         }
-
-        const token = request.server.jwt.sign(
-            {
-                id: credentials.user.id,
-                userName: credentials.user.userName,
-                phoneNumber: credentials.phoneNumber,
-            },
-            {
-                expiresIn: "1h",
-            },
-        );
-
         return reply.status(200).send({
             status: ResponseStatus.SUCCESS,
             message: "Successfully added a User",
@@ -50,8 +38,8 @@ export const loginController = async (
 ) => {
     const { phoneNumber, password } = request.body;
     try {
-        const flag = await loginService(phoneNumber, password);
-        if (flag === -1) {
+        const token = await loginService(phoneNumber, password, request.server);
+        if (token === -1) {
             return reply.status(404).send({
                 status: ResponseStatus.FAILED,
                 message: "Phone Number not exists",
@@ -59,24 +47,13 @@ export const loginController = async (
             });
         }
 
-        if (flag === -2) {
+        if (token === -2) {
             return reply.status(400).send({
                 status: ResponseStatus.FAILED,
                 message: "Incorrect Password",
                 data: {},
             });
         }
-
-        const token = request.server.jwt.sign(
-            {
-                id: flag.user.id,
-                userName: flag.user.userName,
-                phoneNumber: flag.phoneNumber,
-            },
-            {
-                expiresIn: "1h",
-            },
-        );
 
         return reply.status(200).send({
             status: ResponseStatus.SUCCESS,
