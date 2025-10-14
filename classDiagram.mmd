@@ -1,0 +1,63 @@
+classDiagram
+    class User{
+        -int userId
+        -string userName
+        -string passwordHash
+        -string deviceToken
+        +signup(string userName, string password) : string
+        +login(string userName, string password) : string
+        +getAllTasks() : List~Task~
+    }
+    class Task{
+        -int taskId
+        -int userId
+        -string taskName
+        -string description
+        -TaskStatus status
+        -DateTime createdDate
+        -DateTime starteDate
+        -DateTime completedDate
+        -int parentTaskId
+        +createTask(string taskName, string description) : Task
+        +deleteTask(int taskId) : void
+        +updateTask(int taskId, Partial~Task~ updates) : Task
+        +getSubTasks() : List~Task~
+        +addAttachment(Attachment attach) : void
+        +getAttachments() : List~Attachment~
+    }
+    class TaskStatus{
+        <<enumeration>>
+        pending
+        progress
+        completed
+    }
+    class Attachment{
+        -int attachmentId
+        -string name
+        -int taskId
+        -string url
+        +uploadFile(File file) : string
+        +deleteFile() : void
+    }
+    class Notification{
+        -int notificationId
+        -int userId
+        -string message
+        -NotificationType type
+        -Task relatedTask
+        -DateTime createdAt
+        +sendPushNotification(): void
+    }
+    class NotificationType {
+        <<enumeration>>
+        TASK_CREATED
+        TASK_UPDATED
+        TASK_DELETED
+        SUBTASK_CREATED
+        SUBTASK_UPDATED
+        SUBTASK_DELETED
+    }
+    User "1" --> "0..*" Task : creates
+    Task "1" o--> "0..*" Attachment : has
+    Task "1" --> "0..*" Notification : triggers
+    User "1" --> "0..*" Notification : receives

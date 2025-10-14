@@ -83,13 +83,29 @@ Husky to run lint, format checks and also to build the code before commits.
 3. POST /task   - for adding a task
     BODY : {taskName, description}
 
-4. GET /tasks   - getting all tasks
+4. POST /task/:id/subtask   - for adding a sub task
+    BODY : {taskName, description}
 
-5. GET /tasks?status=pending    - getting tasks by status using query params
+5. GET /tasks   - getting all tasks
 
-6. GET /task/:id    - getting task by id
+6. GET /tasks?status=pending    - getting tasks by status using query params
 
-7. PATCH /task/:id  - updating specific fields of a specific task
+7. GET /task/:id    - getting task by id
+
+8. GET /task/:id/subtasks   - getting sub tasks for an id
+
+9. GET /task/:id/subtasks?status=progress   - getting subtasks by status 
+
+10. PATCH /task/:id  - updating specific fields of a specific task
     BODY : {fields to update}
 
-8. DELETE /task/:id   - deleting specific task
+11. DELETE /task/:id   - deleting specific task
+
+12. POST /task/:id/attachment   - add attachment
+    BODY : {file(using form data)}
+    
+13. GET /task/:id/attachment    - get attachments
+
+14. GET /notifications      - get all notifications of the logged in user
+
+15. DELETE /notification/:id        - delete a notification
