@@ -4,15 +4,20 @@ export const ResponseStatus = {
 };
 
 export const Messages = {
-    signupSuccess: "Successfully signed up",
-    serverError: "Internal Server Error",
-    loginSuccess: "Successfully logged in",
-    taskAddSuccess: "Successfully added a task",
-    taskGetSuccess: "Successfully retrieved a task",
-    taskDeleteSuccess: "Successfully deleted a task",
-    allTasksGetSuccess: "Successfully retrieved all tasks",
-    userGetSuccess: "Successfully retrieved user data",
-    userDeleteSuccess: "Successfully deleted user",
+    SIGNUP_SUCCESS: "Successfully signed up",
+    SERVER_ERROR: "Internal Server Error",
+    LOGIN_SUCCESS: "Successfully logged in",
+    TASK_ADD_SUCCESS: "Successfully added the task",
+    TASK_UPDATE_SUCCESS: "Successfully updated the task",
+    TASK_GET_SUCCESS: "Successfully retrieved the task",
+    TASK_DELETE_SUCCESS: "Successfully deleted the task",
+    ALL_TASKS_GET_SUCCESS: "Successfully retrieved all tasks",
+    USER_GET_SUCCESS: "Successfully retrieved user data",
+    USER_DELETE_SUCCESS: "Successfully deleted user",
+    USER_UPDATE_SUCCESS: "Successfully updated user",
+    ATTACHMENT_ADD_SUCCESS: "Successfully added the attachment",
+    ATTACHMENT_DELETE_SUCCESS: "Successfully deleted the selected attachments",
+    ATTACHMENT_GET_SUCCESS: "Successfully retrieved all attachments",
 };
 
 export const Codes = {
@@ -23,5 +28,15 @@ export const Codes = {
 };
 
 export const JWT_Constants = {
-    EXPIRES_IN: "1h",
+    EXPIRES_IN: "5h",
+};
+
+export const TaskStatus = {
+    PENDING: "pending",
+    PROGRESS: "progress",
+    COMPLETED: "completed",
+};
+
+export const S3_Access = {
+    EXPIRES_IN_SEC: 300,
 };

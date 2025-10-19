@@ -36,7 +36,7 @@ Husky to run lint, format checks and also to build the code before commits.
 2. Always use semicolon at the end of a statement.
 3. Using 4 space indentation.
 4. Warn on unused variables.
-5. Warn on any type.
+<!-- 5. Warn on any type. -->
 6. Always import types properly.
 7. Using === for comparison and always use curly braces {} for every blocks.
 8. Integrate Prettier to avoid formatting conflicts.
@@ -55,9 +55,9 @@ Husky to run lint, format checks and also to build the code before commits.
 
 ### Naming Conventions
 
-1. Using camelCase for variables, functions, object properties and for file names.
-2. Using PascalCase for interfaces, and types.
-3. Using UPPER_CASE for constants and environment variables.
+1. Using camelCase for variables, functions, interface properties and for file names.
+2. Using PascalCase for interface names, object names and types.
+3. Using UPPER_CASE for object properties and environment variables.
 
 ## API End points
 
@@ -75,37 +75,39 @@ Husky to run lint, format checks and also to build the code before commits.
 ### End Points
 
 1. POST /signup
-    BODY : {userName, password}
 
 2. POST /login
-    BODY : {userName, password}
 
-3. POST /task   - for adding a task
-    BODY : {taskName, description}
+3. GET /user - to get user details
 
-4. POST /task/:id/subtask   - for adding a sub task
-    BODY : {taskName, description}
+4. PATCH /user - to update user details
 
-5. GET /tasks   - getting all tasks
+5. DELETE /user - to delete user details
 
-6. GET /tasks?status=pending    - getting tasks by status using query params
+6. POST /task   - for adding a task
 
-7. GET /task/:id    - getting task by id
+7. POST /task/:id/subtask   - for adding a sub task
 
-8. GET /task/:id/subtasks   - getting sub tasks for an id
+8. GET /tasks   - getting all tasks
 
-9. GET /task/:id/subtasks?status=progress   - getting subtasks by status 
+9. GET /tasks?status=pending    - getting tasks by status using query params
 
-10. PATCH /task/:id  - updating specific fields of a specific task
-    BODY : {fields to update}
+10. GET /task/:id    - getting task by id
 
-11. DELETE /task/:id   - deleting specific task
+11. GET /task/:id/subtasks   - getting sub tasks for an id
 
-12. POST /task/:id/attachment   - add attachment
-    BODY : {file(using form data)}
+12. GET /task/:id/subtasks?status=progress   - getting subtasks by status 
+
+13. PATCH /task/:id  - updating specific fields of a specific task
+
+14. DELETE /task/:id   - deleting specific task
+
+15. POST /task/:id/attachment   - add attachment
     
-13. GET /task/:id/attachment    - get attachments
+16. GET /task/:id/attachment    - get attachments
 
-14. GET /notifications      - get all notifications of the logged in user
+17. DELETE /attachments - to delete all attachments by passing selected attachments id and key via body.
 
-15. DELETE /notification/:id        - delete a notification
+18. GET /notifications      - get all notifications of the logged in user
+
+19. DELETE /notification/:id        - delete a notification

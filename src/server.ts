@@ -1,7 +1,8 @@
 import "reflect-metadata";
-import Fastify from "fastify";
-// import swagger from "@fastify/swagger";
-// import swaggerUI from "@fastify/swagger-ui";
+import Fastify, { type FastifyError, type FastifyReply } from "fastify";
+import multipart from "@fastify/multipart";
+import swagger from "@fastify/swagger";
+import swaggerUI from "@fastify/swagger-ui";
 import fastifyCors from "@fastify/cors";
 import dotenv from "dotenv";
 import jwt from "@fastify/jwt";
@@ -9,12 +10,31 @@ import { AppDataSource } from "./db";
 import { taskRoutes } from "@routes/taskRoutes";
 import { userRoutes } from "@routes/userRoutes";
 import { authRoutes } from "@routes/authRoutes";
+import { ResponseStatus } from "@utilities/objects";
+import ajvErrors from "ajv-errors";
+import { attachmentRoutes } from "@routes/attachmentRoutes";
 
 dotenv.config();
 
 const port: number = Number(process.env.PORT);
 
-const fastify = Fastify();
+const fastify = Fastify({
+    ajv: {
+        customOptions: {
+            removeAdditional: false,
+            allErrors: true,
+            strict: false,
+            $data: true,
+        },
+        plugins: [ajvErrors],
+    },
+});
+
+fastify.register(multipart, {
+    limits: {
+        fileSize: 500 * 1024 * 1024,
+    },
+});
 
 fastify.register(jwt, {
     secret: process.env.JWT_SECRET as string,
@@ -25,11 +45,38 @@ fastify.register(fastifyCors, {
     methods: ["GET", "POST", "PATCH", "DELETE"],
 });
 
+fastify.setErrorHandler((error: FastifyError, _, reply: FastifyReply) => {
+    if (error.validation) {
+        const allMessages: any[] = error.validation.map((err: any) => err.message);
+        return reply.status(400).send({
+            status: ResponseStatus.FAILED,
+            message: allMessages,
+            data: {},
+        });
+    }
+});
+
+fastify.register(swagger, {
+    openapi: {
+        info: {
+            title: "ToDo APIs",
+            description: "API documentation for ToDo application with Swagger",
+            version: "1.0.0",
+        },
+    },
+});
+
+fastify.register(swaggerUI, {
+    routePrefix: "/docs",
+});
+
 fastify.register(taskRoutes);
 
 fastify.register(userRoutes);
 
 fastify.register(authRoutes);
+
+fastify.register(attachmentRoutes);
 
 const start = async (): Promise<void> => {
     try {

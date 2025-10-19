@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import { UserEntity } from "@entities/User";
 import { TaskEntity } from "@entities/Task";
 import { CredentialsEntity } from "@entities/Credentials";
+import { AttachmentsEntity } from "@entities/Attachments";
 
 dotenv.config();
 
@@ -17,5 +18,5 @@ export const AppDataSource: DataSource = new DataSource({
     synchronize: false,
     logging: false,
     migrations: ["src/migration/*.{ts,js}"],
-    entities: [UserEntity, TaskEntity, CredentialsEntity],
+    entities: [UserEntity, TaskEntity, CredentialsEntity, AttachmentsEntity],
 });

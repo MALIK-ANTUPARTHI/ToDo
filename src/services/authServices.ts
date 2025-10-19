@@ -56,7 +56,7 @@ export const loginService = async (
         //console.log(credentials)
         const isValid: boolean = await bcrypt.compare(password, credentials.password);
         if (!isValid) {
-            throw new InvalidPasswordError("Paswword not match");
+            throw new InvalidPasswordError("Incorrect Password");
         }
 
         const token: string = server.jwt.sign(

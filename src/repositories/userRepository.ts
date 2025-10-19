@@ -1,6 +1,7 @@
 import { UserEntity } from "@entities/User";
+import type { UpdateUserInterface } from "@utilities/interfaces";
 import { AppDataSource } from "db";
-import type { DeleteResult, Repository } from "typeorm";
+import type { DeleteResult, Repository, UpdateResult } from "typeorm";
 
 const userRepository: Repository<UserEntity> = AppDataSource.getRepository(UserEntity);
 
@@ -28,6 +29,18 @@ export const deleteUser = async (id: number): Promise<DeleteResult> => {
         return await userRepository.delete({ id });
     } catch (error) {
         console.log("Error in deleteUser db operation");
+        throw error;
+    }
+};
+
+export const updateUser = async (
+    id: number,
+    updates: UpdateUserInterface,
+): Promise<UpdateResult> => {
+    try {
+        return await userRepository.update({ id }, updates);
+    } catch (error) {
+        console.log("Error in updateUser db operation");
         throw error;
     }
 };

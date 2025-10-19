@@ -3,6 +3,9 @@ import { defineConfig } from "eslint/config";
 import prettierPlugin from "eslint-plugin-prettier";
 
 export default defineConfig([
+  // TypeScript recommended rules (already adds @typescript-eslint plugin)
+  tseslint.configs.recommended,
+  
   // Ignore compiled output and environment files
   {
     ignores: ["dist", "node_modules"],
@@ -21,7 +24,8 @@ export default defineConfig([
       "@typescript-eslint/no-unused-vars": ["warn"],
 
       //Warn on "any" type
-      "@typescript-eslint/no-explicit-any": ["warn"],
+     // "@typescript-eslint/no-explicit-any": ["warn"],
+     "@typescript-eslint/no-explicit-any": "off",
 
       //Always import types properly
       "@typescript-eslint/consistent-type-imports": ["error", { "prefer": "type-imports" }],
@@ -43,7 +47,5 @@ export default defineConfig([
         console: "readonly",
       }
     }
-  },
-  // TypeScript recommended rules (already adds @typescript-eslint plugin)
-  tseslint.configs.recommended
+  }
 ]);

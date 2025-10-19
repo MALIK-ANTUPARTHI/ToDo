@@ -5,6 +5,6 @@ export class UserEntity {
     @PrimaryGeneratedColumn()
     id!: number;
 
-    @Column({ type: "varchar" })
+    @Column({ type: "varchar", nullable: false })
     userName!: string;
 }

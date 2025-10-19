@@ -18,3 +18,24 @@ export class PhoneNumberExist extends Error {
         this.name = "PhoneNumberExist";
     }
 }
+
+export class ServerError extends Error {
+    constructor(message?: string) {
+        super(message);
+        this.name = "ServerError";
+    }
+}
+
+export class FileSizeExceedsError extends Error {
+    constructor(message?: string) {
+        super(message);
+        this.name = "FileSizeExceedsError";
+    }
+}
+
+export class FileAlreadyExistsError extends Error {
+    constructor(message?: string) {
+        super(message);
+        this.name = "FileAlreadyExistsError";
+    }
+}
