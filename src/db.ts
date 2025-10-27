@@ -5,6 +5,8 @@ import { UserEntity } from "@entities/User";
 import { TaskEntity } from "@entities/Task";
 import { CredentialsEntity } from "@entities/Credentials";
 import { AttachmentsEntity } from "@entities/Attachments";
+import { NotificationEntity } from "@entities/Notification";
+import { FcmTokenEntity } from "@entities/Token";
 
 dotenv.config();
 
@@ -18,5 +20,12 @@ export const AppDataSource: DataSource = new DataSource({
     synchronize: false,
     logging: false,
     migrations: ["src/migration/*.{ts,js}"],
-    entities: [UserEntity, TaskEntity, CredentialsEntity, AttachmentsEntity],
+    entities: [
+        UserEntity,
+        TaskEntity,
+        CredentialsEntity,
+        AttachmentsEntity,
+        NotificationEntity,
+        FcmTokenEntity,
+    ],
 });

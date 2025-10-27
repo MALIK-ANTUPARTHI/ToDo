@@ -18,6 +18,7 @@ export const Messages = {
     ATTACHMENT_ADD_SUCCESS: "Successfully added the attachment",
     ATTACHMENT_DELETE_SUCCESS: "Successfully deleted the selected attachments",
     ATTACHMENT_GET_SUCCESS: "Successfully retrieved all attachments",
+    ADD_FCM_TOKEN: "Successfully added FCM token",
 };
 
 export const Codes = {

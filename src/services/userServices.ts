@@ -18,14 +18,12 @@ export const getUserService = async (userId: number): Promise<UserEntity> => {
 export const deleteUserService = async (userId: number): Promise<void> => {
     try {
         const tasks: number[] = await getAllTasksForDeletion(userId);
+        //console.log("deleteUserService : ",tasks)
         for (const id of tasks) {
             await deleteTaskService(id);
         }
 
-        const status = await deleteUser(userId);
-        if (status.affected === 0) {
-            throw new ServerError("Deletion Failed. Some Problem encountered.");
-        }
+        await deleteUser(userId);
     } catch (error: unknown) {
         console.log("Error in deleteUserService");
         throw error;

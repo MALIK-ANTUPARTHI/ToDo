@@ -1,12 +1,11 @@
 import { UserEntity } from "@entities/User";
 import type { UpdateUserInterface } from "@utilities/interfaces";
 import { AppDataSource } from "db";
-import type { DeleteResult, Repository, UpdateResult } from "typeorm";
-
-const userRepository: Repository<UserEntity> = AppDataSource.getRepository(UserEntity);
+import type { UpdateResult } from "typeorm";
 
 export const addUser = async (userName: string): Promise<UserEntity> => {
     try {
+        const userRepository = AppDataSource.getRepository(UserEntity);
         const user: UserEntity = userRepository.create({ userName });
         return await userRepository.save(user);
     } catch (error) {
@@ -17,6 +16,7 @@ export const addUser = async (userName: string): Promise<UserEntity> => {
 
 export const getUser = async (id: number): Promise<UserEntity | null> => {
     try {
+        const userRepository = AppDataSource.getRepository(UserEntity);
         return await userRepository.findOne({ where: { id } });
     } catch (error) {
         console.log("Error in getUser db operation");
@@ -24,9 +24,10 @@ export const getUser = async (id: number): Promise<UserEntity | null> => {
     }
 };
 
-export const deleteUser = async (id: number): Promise<DeleteResult> => {
+export const deleteUser = async (id: number): Promise<void> => {
     try {
-        return await userRepository.delete({ id });
+        const userRepository = AppDataSource.getRepository(UserEntity);
+        await userRepository.delete({ id });
     } catch (error) {
         console.log("Error in deleteUser db operation");
         throw error;
@@ -38,6 +39,7 @@ export const updateUser = async (
     updates: UpdateUserInterface,
 ): Promise<UpdateResult> => {
     try {
+        const userRepository = AppDataSource.getRepository(UserEntity);
         return await userRepository.update({ id }, updates);
     } catch (error) {
         console.log("Error in updateUser db operation");
@@ -56,6 +58,7 @@ export const updateUser = async (
 
 export const findUserById = async (userId: number): Promise<boolean> => {
     try {
+        const userRepository = AppDataSource.getRepository(UserEntity);
         return await userRepository.exists({ where: { id: userId } });
     } catch (error) {
         console.log("Error in findUser db operation");

@@ -13,6 +13,7 @@ import { authRoutes } from "@routes/authRoutes";
 import { ResponseStatus } from "@utilities/objects";
 import ajvErrors from "ajv-errors";
 import { attachmentRoutes } from "@routes/attachmentRoutes";
+import { notificationRoutes } from "@routes/notificationRoutes";
 
 dotenv.config();
 
@@ -41,8 +42,10 @@ fastify.register(jwt, {
 });
 
 fastify.register(fastifyCors, {
-    origin: "*",
+    origin: ["*"],
     methods: ["GET", "POST", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"], // include JWT header
+    credentials: true, // only if you send Authorization header
 });
 
 fastify.setErrorHandler((error: FastifyError, _, reply: FastifyReply) => {
@@ -77,6 +80,8 @@ fastify.register(userRoutes);
 fastify.register(authRoutes);
 
 fastify.register(attachmentRoutes);
+
+fastify.register(notificationRoutes);
 
 const start = async (): Promise<void> => {
     try {

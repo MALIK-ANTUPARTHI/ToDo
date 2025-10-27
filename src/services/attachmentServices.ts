@@ -20,51 +20,56 @@ export const addAttachmentService = async (
 ) => {
     const uploadedFiles: AttachmentInterface[] = [];
     const errors: string[] = [];
+    const maxFileSize = Number(process.env.MAX_FILE_SIZE!) * 1024 * 1024; // bytes
     try {
+        const filePromises: Promise<void>[] = [];
+
         for await (const file of files) {
-            try {
-                const fileBuffer: Buffer<ArrayBufferLike> = await file.toBuffer();
-                const maxFileSize: number = Number(process.env.MAX_FILE_SIZE!);
+            filePromises.push(
+                (async () => {
+                    try {
+                        const buffer = await file.toBuffer();
 
-                if (fileBuffer.length > maxFileSize * 1024 * 1024) {
-                    throw new FileSizeExceedsError(`file must be less than ${maxFileSize} MB `);
-                }
+                        if (buffer.length > maxFileSize) {
+                            throw new FileSizeExceedsError(
+                                `File must be less than ${process.env.MAX_FILE_SIZE} MB`,
+                            );
+                        }
 
-                const fileName: string = file.filename;
-                const contentType: string = file.mimetype;
-                const s3Url: string = await uploadAttachmentS3Service(
-                    userId,
-                    taskId,
-                    fileBuffer,
-                    fileName,
-                    contentType,
-                );
-                const attachment: AttachmentsEntity = await addAttachment(
-                    fileName,
-                    contentType,
-                    s3Url,
-                    taskId,
-                );
-                const accessUrl = await getAllAttachmentsPreSignedUrls(s3Url);
-                const attachmentInfo: AttachmentInterface = { ...attachment, accessUrl };
-                uploadedFiles.push(attachmentInfo);
-            } catch (error) {
-                // if(error instanceof Error && error.message === "request file too large"){
-                //     errors.push(`Error in ${file.filename} file: File must be less than 40 mb`)
-                // }
-                if (error instanceof FileSizeExceedsError) {
-                    errors.push(`Error in ${file.filename} file: ${error.message}`);
-                } else if (error instanceof FileAlreadyExistsError) {
-                    errors.push(`Error in ${file.filename} file: ${error.message}`);
-                } else {
-                    console.error("Unexpected error while uploading file:", file.filename, error);
-                    errors.push(
-                        `Unexpected error in ${file.filename}: ${(error as Error).message || "Unknown error"}`,
-                    );
-                    break;
-                }
-            }
+                        const { filename, mimetype } = file;
+
+                        const s3Url = await uploadAttachmentS3Service(
+                            userId,
+                            taskId,
+                            buffer,
+                            filename,
+                            mimetype,
+                        );
+
+                        const [attachment, accessUrl] = await Promise.all([
+                            addAttachment(filename, mimetype, s3Url, taskId),
+                            getAllAttachmentsPreSignedUrls(s3Url),
+                        ]);
+
+                        uploadedFiles.push({ ...attachment, accessUrl });
+                    } catch (err) {
+                        if (
+                            err instanceof FileSizeExceedsError ||
+                            err instanceof FileAlreadyExistsError
+                        ) {
+                            errors.push(`Error in ${file.filename}: ${err.message}`);
+                        } else {
+                            console.error("Unexpected error while uploading:", file.filename, err);
+                            errors.push(
+                                `Unexpected error in ${file.filename}: ${(err as Error).message || "Unknown error"}`,
+                            );
+                        }
+                    }
+                })(),
+            );
         }
+
+        await Promise.all(filePromises);
 
         return { uploadedFiles, errors };
     } catch (error: unknown) {

@@ -1,10 +1,6 @@
 import { CredentialsEntity } from "@entities/Credentials";
 import type { UserEntity } from "@entities/User";
 import { AppDataSource } from "db";
-import type { Repository } from "typeorm";
-
-const credentialsRepository: Repository<CredentialsEntity> =
-    AppDataSource.getRepository(CredentialsEntity);
 
 export const signup = async (
     phoneNumber: string,
@@ -12,6 +8,7 @@ export const signup = async (
     user: UserEntity,
 ): Promise<CredentialsEntity> => {
     try {
+        const credentialsRepository = AppDataSource.getRepository(CredentialsEntity);
         const credentials: CredentialsEntity = credentialsRepository.create({
             phoneNumber,
             password,
@@ -26,6 +23,7 @@ export const signup = async (
 
 export const findUserByPhone = async (phoneNumber: string): Promise<boolean> => {
     try {
+        const credentialsRepository = AppDataSource.getRepository(CredentialsEntity);
         return await credentialsRepository.exists({ where: { phoneNumber } });
     } catch (error: unknown) {
         console.log("Error in findUserByPhone db operation");
@@ -35,6 +33,7 @@ export const findUserByPhone = async (phoneNumber: string): Promise<boolean> => 
 
 export const getUserByPhone = async (phoneNumber: string): Promise<CredentialsEntity | null> => {
     try {
+        const credentialsRepository = AppDataSource.getRepository(CredentialsEntity);
         return await credentialsRepository.findOne({
             where: { phoneNumber },
             relations: ["user"],

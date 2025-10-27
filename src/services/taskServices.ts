@@ -65,11 +65,8 @@ export const deleteTaskService = async (taskId: number): Promise<void> => {
         }
 
         const results: SubTasksAttachmentsDeletion = await deleteByRecursion(taskId);
-        //    const taskIds = [taskId, ...results.taskIds]
         const keys = [...(await getAllAttachmentsForDeletion(taskId)), ...results.keys];
-
-        //console.log(taskIds)
-        //console.log(keys)
+        //console.log("task : ",taskId,keys)
         await deleteTaskById(taskId);
         await deleteSelectedAttachmentsS3Service(keys);
     } catch (error: unknown) {
@@ -108,6 +105,13 @@ export const getAllTasksService = async (
 ): Promise<TaskEntity[]> => {
     try {
         //console.log(queries)
+        if (parentTaskId) {
+            const isExists = await findTask(parentTaskId);
+            if (!isExists) {
+                throw new NotFoundError("Task Not Found");
+            }
+        }
+
         const conditions: GetTaskWhereConditionsInterface = {
             user: { id: userId },
             parentTaskId: parentTaskId ?? IsNull(),

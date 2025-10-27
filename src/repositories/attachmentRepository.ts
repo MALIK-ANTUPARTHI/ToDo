@@ -1,9 +1,6 @@
-import { AttachmentsEntity } from "@entities/Attachments";
 import { AppDataSource } from "db";
-import { In, type Repository } from "typeorm";
-
-const attachmentRepository: Repository<AttachmentsEntity> =
-    AppDataSource.getRepository(AttachmentsEntity);
+import { AttachmentsEntity } from "@entities/Attachments";
+import { In } from "typeorm";
 
 export const addAttachment = async (
     fileName: string,
@@ -12,6 +9,7 @@ export const addAttachment = async (
     taskId: number,
 ) => {
     try {
+        const attachmentRepository = AppDataSource.getRepository(AttachmentsEntity);
         const url = new URL(s3Url);
         const objectKey = url.pathname.slice(1);
         const attachment: AttachmentsEntity = attachmentRepository.create({
@@ -30,6 +28,7 @@ export const addAttachment = async (
 
 export const getAllAttachments = async (taskId: number): Promise<AttachmentsEntity[]> => {
     try {
+        const attachmentRepository = AppDataSource.getRepository(AttachmentsEntity);
         const attachments: AttachmentsEntity[] = await attachmentRepository.find({
             where: {
                 task: {
@@ -47,6 +46,7 @@ export const getAllAttachments = async (taskId: number): Promise<AttachmentsEnti
 
 export const deleteSelectedAttachments = async (attachmentIds: number[]) => {
     try {
+        const attachmentRepository = AppDataSource.getRepository(AttachmentsEntity);
         await attachmentRepository.delete({ id: In(attachmentIds) });
     } catch (error: unknown) {
         console.log("Error in deleteAttachment db operation");
@@ -56,6 +56,7 @@ export const deleteSelectedAttachments = async (attachmentIds: number[]) => {
 
 export const getParticularAttachment = async (attachmentId: number) => {
     try {
+        const attachmentRepository = AppDataSource.getRepository(AttachmentsEntity);
         return await attachmentRepository.findOne({ where: { id: attachmentId } });
     } catch (error: unknown) {
         console.log("Error in getParticularAttachment db operation");
@@ -65,6 +66,7 @@ export const getParticularAttachment = async (attachmentId: number) => {
 
 export const getAllAttachmentsForDeletion = async (taskId: number): Promise<string[]> => {
     try {
+        const attachmentRepository = AppDataSource.getRepository(AttachmentsEntity);
         const qb = attachmentRepository.createQueryBuilder("attachment");
         return (
             await qb

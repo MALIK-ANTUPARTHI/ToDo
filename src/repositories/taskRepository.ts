@@ -1,9 +1,6 @@
+import { AppDataSource } from "db";
 import { TaskEntity } from "@entities/Task";
 import type { GetTaskWhereConditionsInterface, UpdateTaskInterface } from "@utilities/interfaces";
-import { AppDataSource } from "db";
-import { type DeleteResult, type Repository } from "typeorm";
-
-const taskRepository: Repository<TaskEntity> = AppDataSource.getRepository(TaskEntity);
 
 export const addTask = async (
     name: string,
@@ -12,6 +9,7 @@ export const addTask = async (
     parentTaskId?: number,
 ): Promise<void> => {
     try {
+        const taskRepository = AppDataSource.getRepository(TaskEntity);
         const task: TaskEntity = taskRepository.create({
             name,
             description: description ?? null,
@@ -27,6 +25,7 @@ export const addTask = async (
 
 export const getTaskById = async (taskId: number): Promise<TaskEntity | null> => {
     try {
+        const taskRepository = AppDataSource.getRepository(TaskEntity);
         // const task: TaskEntity | null = await taskRepository.findOne({
         //     where: { id: taskId },
         //     relations: ["attachments"]
@@ -46,6 +45,7 @@ export const getTaskById = async (taskId: number): Promise<TaskEntity | null> =>
 
 export const findTask = async (taskId: number): Promise<boolean> => {
     try {
+        const taskRepository = AppDataSource.getRepository(TaskEntity);
         return await taskRepository.exists({
             where: { id: taskId },
         });
@@ -61,6 +61,7 @@ export const getAllTasksByUserId = async (
     conditions: GetTaskWhereConditionsInterface,
 ): Promise<TaskEntity[]> => {
     try {
+        const taskRepository = AppDataSource.getRepository(TaskEntity);
         const tasks: TaskEntity[] = await taskRepository.find({
             where: conditions,
             relations: ["attachments"],
@@ -78,9 +79,14 @@ export const getAllTasksByUserId = async (
 
 export const getAllTasksForDeletion = async (userId: number): Promise<number[]> => {
     try {
+        const taskRepository = AppDataSource.getRepository(TaskEntity);
         const qb = taskRepository.createQueryBuilder("task");
-        const tasks: number[] = (
-            await qb.select("task.id").where("task.userId = :userId", { userId }).getRawMany()
+        const tasks = (
+            await qb
+                .select("task.id", "id")
+                .where("task.userId = :userId", { userId })
+                .andWhere("task.parentTaskId IS NULL")
+                .getRawMany()
         ).map((row) => row.id);
         return tasks;
     } catch (error: unknown) {
@@ -89,9 +95,10 @@ export const getAllTasksForDeletion = async (userId: number): Promise<number[]> 
     }
 };
 
-export const deleteTaskById = async (taskId: number): Promise<DeleteResult> => {
+export const deleteTaskById = async (taskId: number): Promise<void> => {
     try {
-        return await taskRepository.delete({ id: taskId });
+        const taskRepository = AppDataSource.getRepository(TaskEntity);
+        await taskRepository.delete({ id: taskId });
     } catch (error) {
         console.log("Error in deleteTaskById db operation");
         throw error;
@@ -100,6 +107,7 @@ export const deleteTaskById = async (taskId: number): Promise<DeleteResult> => {
 
 export const updateTask = async (task: TaskEntity, updates: UpdateTaskInterface) => {
     try {
+        const taskRepository = AppDataSource.getRepository(TaskEntity);
         //return await taskRepository.update({id : taskId}, updates);
         Object.assign(task, updates);
         await taskRepository.save(task);
@@ -111,6 +119,7 @@ export const updateTask = async (task: TaskEntity, updates: UpdateTaskInterface)
 
 export const getAllSubTasksAndAttachmentsForDeletion = async (taskId: number) => {
     try {
+        const taskRepository = AppDataSource.getRepository(TaskEntity);
         //console.log(taskId)
         const qb = taskRepository.createQueryBuilder("task");
         const tasksAndAttachments = await qb

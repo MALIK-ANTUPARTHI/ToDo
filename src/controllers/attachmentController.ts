@@ -4,6 +4,7 @@ import {
     deleteSelectedAttachmentsService,
     getAllAttachmentUrlService,
 } from "@services/attachmentServices";
+import { sendUserNotification } from "@services/notificationServices";
 import type {
     AttachmentBodyArrayInterface,
     JwtPayLoad,
@@ -27,6 +28,7 @@ export const addAttachmentController = async (
 
         const files: AsyncIterableIterator<MultipartFile> = request.files();
         const uploadedFilesvsErrors = await addAttachmentService(files, taskId, id);
+        await sendUserNotification(id, Messages.ATTACHMENT_ADD_SUCCESS, " ");
         return successReply(reply, Messages.ATTACHMENT_ADD_SUCCESS, uploadedFilesvsErrors);
     } catch (error: unknown) {
         // if(error instanceof Error && error.message === "request file too large"){
@@ -46,8 +48,10 @@ export const getAllAttachmentsController = async (
     reply: FastifyReply,
 ): Promise<void> => {
     const { taskId }: MainTaskParamsInterface = request.params;
+    const { id }: JwtPayLoad = request.user as JwtPayLoad;
     try {
         const attachmentInfos = await getAllAttachmentUrlService(taskId);
+        await sendUserNotification(id, Messages.ATTACHMENT_GET_SUCCESS, " ");
         return successReply(reply, Messages.ATTACHMENT_GET_SUCCESS, {
             attachmentInfos: attachmentInfos,
         });
@@ -62,8 +66,10 @@ export const deleteSelectedAttachmentsController = async (
     reply: FastifyReply,
 ): Promise<void> => {
     const { attachments }: AttachmentBodyArrayInterface = request.body;
+    const { id }: JwtPayLoad = request.user as JwtPayLoad;
     try {
         await deleteSelectedAttachmentsService(attachments);
+        await sendUserNotification(id, Messages.ATTACHMENT_DELETE_SUCCESS, " ");
         return successReply(reply, Messages.ATTACHMENT_DELETE_SUCCESS, {});
     } catch (error: unknown) {
         console.log("UnknownError in deleteSelectedAttachmentsController: ", error);

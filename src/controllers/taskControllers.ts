@@ -19,6 +19,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 import { clientErrorReply, serverErrorReply, successReply } from "@utilities/replies";
 import { NotFoundError } from "@errors/customErrors";
 import type { TaskEntity } from "@entities/Task";
+import { sendUserNotification } from "@services/notificationServices";
 
 export const addTaskController = async (
     request: FastifyRequest<{ Body: AddTaskInterface }>,
@@ -28,6 +29,7 @@ export const addTaskController = async (
     const { id }: JwtPayLoad = request.user as JwtPayLoad;
     try {
         await addTaskService(name, id, description);
+        await sendUserNotification(id, Messages.TASK_ADD_SUCCESS, " ");
         return successReply(reply, Messages.TASK_ADD_SUCCESS, {});
     } catch (error: unknown) {
         console.log("Unknown Error in addTaskController: ", error);
@@ -40,9 +42,11 @@ export const getTaskController = async (
     reply: FastifyReply,
 ): Promise<void> => {
     const { taskId }: MainTaskParamsInterface = request.params;
+    const { id }: JwtPayLoad = request.user as JwtPayLoad;
     try {
         const task: TaskEntity = await getTaskService(taskId);
         //console.log("In controller : ", task)
+        await sendUserNotification(id, Messages.TASK_GET_SUCCESS, " ");
         return successReply(reply, Messages.TASK_GET_SUCCESS, task);
     } catch (error: unknown) {
         if (error instanceof NotFoundError) {
@@ -59,8 +63,10 @@ export const deleteTaskController = async (
     reply: FastifyReply,
 ): Promise<void> => {
     const { taskId }: MainTaskParamsInterface = request.params;
+    const { id }: JwtPayLoad = request.user as JwtPayLoad;
     try {
         await deleteTaskService(taskId);
+        await sendUserNotification(id, Messages.TASK_DELETE_SUCCESS, " ");
         return successReply(reply, Messages.TASK_DELETE_SUCCESS, {});
     } catch (error: unknown) {
         if (error instanceof NotFoundError) {
@@ -80,6 +86,7 @@ export const getAllTasksController = async (
     const queries: GetTaskQueryParamInterface = request.query;
     try {
         const tasks: TaskEntity[] = await getAllTasksService(id, queries, null);
+        await sendUserNotification(id, Messages.ALL_TASKS_GET_SUCCESS, " ");
         return successReply(reply, Messages.ALL_TASKS_GET_SUCCESS, tasks);
     } catch (error: unknown) {
         console.log("Unknown Error in getAllTasksController: ", error);
@@ -93,8 +100,10 @@ export const updateTaskController = async (
 ): Promise<void> => {
     const updates: UpdateTaskInterface = request.body;
     const { taskId }: MainTaskParamsInterface = request.params;
+    const { id }: JwtPayLoad = request.user as JwtPayLoad;
     try {
         await updateTaskService(taskId, updates);
+        await sendUserNotification(id, Messages.TASK_UPDATE_SUCCESS, " ");
         return successReply(reply, Messages.TASK_UPDATE_SUCCESS, {});
     } catch (error: unknown) {
         console.log("Unknown Error in updateTaskController: ", error);
@@ -111,6 +120,7 @@ export const addSubTaskController = async (
     const { id }: JwtPayLoad = request.user as JwtPayLoad;
     try {
         await addSubTaskService(id, parentTaskId, name, description);
+        await sendUserNotification(id, Messages.TASK_ADD_SUCCESS, " ");
         return successReply(reply, Messages.TASK_ADD_SUCCESS, {});
     } catch (error: unknown) {
         console.log("Unknown Error in addTaskController: ", error);
@@ -130,8 +140,13 @@ export const getAllSubTasksController = async (
     const queries: GetTaskQueryParamInterface = request.query;
     try {
         const tasks: TaskEntity[] = await getAllTasksService(id, queries, parentTaskId);
+        await sendUserNotification(id, Messages.ALL_TASKS_GET_SUCCESS, " ");
         return successReply(reply, Messages.ALL_TASKS_GET_SUCCESS, tasks);
     } catch (error: unknown) {
+        if (error instanceof NotFoundError) {
+            return clientErrorReply(reply, Codes.NOT_FOUND, error.message);
+        }
+
         console.log("Unknown Error in getAllTasksController: ", error);
         return serverErrorReply(reply);
     }

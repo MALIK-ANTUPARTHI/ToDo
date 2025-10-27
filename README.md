@@ -106,8 +106,6 @@ Husky to run lint, format checks and also to build the code before commits.
     
 16. GET /task/:id/attachment    - get attachments
 
-17. DELETE /attachments - to delete all attachments by passing selected attachments id and key via body.
+17. DELETE /attachments - to delete the attachments by passing selected attachments id and key via body.
 
-18. GET /notifications      - get all notifications of the logged in user
-
-19. DELETE /notification/:id        - delete a notification
+18. POST /fcm-token - adding the FCM token in the db for the current user

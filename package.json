@@ -33,6 +33,7 @@
   "type": "module",
   "dependencies": {
     "@aws-sdk/client-s3": "^3.911.0",
+    "@aws-sdk/client-sns": "^3.917.0",
     "@aws-sdk/s3-request-presigner": "^3.911.0",
     "@fastify/cors": "^11.1.0",
     "@fastify/jwt": "^10.0.0",
@@ -43,6 +44,7 @@
     "bcryptjs": "^3.0.2",
     "dotenv": "^17.2.3",
     "fastify": "^5.6.1",
+    "firebase-admin": "^13.5.0",
     "pg": "^8.16.3",
     "reflect-metadata": "^0.2.2",
     "typeorm": "^0.3.27"

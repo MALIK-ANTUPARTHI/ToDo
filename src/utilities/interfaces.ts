@@ -75,3 +75,21 @@ export interface SubTasksAttachmentsDeletion {
     //attachmentIds: number[];
     keys: string[];
 }
+
+export interface AddFcmTokenBodyInterface {
+    token: string;
+}
+
+export interface FcmMessage {
+    notification: { title: string; body: string };
+    token: string;
+    data?: Record<string, string>;
+}
+
+export interface GcmPayload {
+    notification: {
+        title: string;
+        body: string;
+    };
+    data?: Record<string, string>; // optional custom data
+}

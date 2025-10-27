@@ -123,6 +123,11 @@ export const getTaskSchema = {
                                     id: { type: "number", example: 2 },
                                     fileName: { type: "string", example: "AIB.mp4" },
                                     fileType: { type: "string", example: "video/mp4" },
+                                    key: {
+                                        type: "string",
+                                        example:
+                                            "user-1/task-21/My%20Profile%20Pic-removebg-preview.jpg",
+                                    },
                                     s3Url: {
                                         type: "string",
                                         example:
